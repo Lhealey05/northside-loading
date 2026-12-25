@@ -330,6 +330,7 @@ function move() {
 }
 setInterval(move, 1000);
 
+var count = { n: 0, of: 0, size: "" };        // Workshop items that are in
 function say(text) { el("status").textContent = text; }
 function clean(text) { return String(text).replace(/\s+/g, " ").replace(/^\s|\s$|\.+$|!+$/g, ""); }
 
@@ -339,7 +340,13 @@ function SetFilesTotal(count) { files = Math.max(files, +count || 0); }
 function SetFilesNeeded(count) { left = +count || 0; }
 function DownloadingFile(name) {
 	name = String(name || "");
-	if (/workshop/i.test(name)) { return; }
+	if (/workshop/i.test(name)) {           // "Workshop content 'Name'"
+		var item = (name.match(/'([^']+)'/) || [])[1];
+		if (shop === 2) { return; }
+		shop = 1;
+		say("Getting " + (item ? friendly(item) : "Workshop content") + (count.of ? " (" + Math.min(count.n + 1, count.of) + " of " + count.of + count.size + ")" : ""));
+		return;
+	}
 	if (files > 0 && left > 0 && shop !== 1) { say("Getting small files, " + (files - left) + " of " + files); }
 }
 function SetStatusChanged(status) {
@@ -351,9 +358,12 @@ function SetStatusChanged(status) {
 		var ready = /downloaded|finished|mounted|done/i.test(what);
 		shop = ready && n >= of ? 2 : 1;
 		reach(0.06 + part * (ready ? n : n - 1 + (pct ? Math.min(+pct[1], 100) / 100 : 0)), 0.06 + part * Math.min(ready ? n + 1 : n, of));
-		say((ready ? "Got " : "Getting ") + (name ? friendly(name) : "Workshop content") + " (" + n + " of " + of + (m[3] ? ", " + m[3].replace(/\s*total/i, "") + " in total" : "") + ")");
+		count = { n: ready ? n : n - 1, of: of, size: m[3] ? ", " + m[3].replace(/\s*total/i, "") + " in total" : "" };
+		say((ready ? "Got " : "Getting ") + (name ? friendly(name) : "Workshop content") + " (" + n + " of " + of + count.size + ")");
 	} else if (/client info sent/i.test(s)) { reach(0.94, 0.97); say("Checked in with the server, almost there");
 	} else if (/sending client info/i.test(s)) { reach(0.9, 0.94); say("Checking in with the server");
+	} else if (/cache content/i.test(s)) { reach(0.88, 0.92); say("Unpacking the server's files");
+	} else if (/string tables/i.test(s)) { reach(0.05, 0.07); say("Reading the road signs");
 	} else if (/lua/i.test(s)) { arrive();
 	} else if (/workshop|addon/i.test(s)) { reach(0.05, 0.1); say(s);
 	} else if (/server info/i.test(s)) { reach(0.04, 0.06); say("Asking the server for directions");
@@ -392,9 +402,10 @@ setTimeout(oncoming, 6000);
 })();
 
 if (/demo/.test(location.hash)) {
-	var steps = [[1, "Retrieving server info..."], [3, "1/2 (1.4 GB total) - Downloading 'VCMod Content'"], [9, "1/2 (1.4 GB total) - Downloaded! 'VCMod Content'"], [12, "2/2 (1.4 GB total) - Downloading 'Northside RP - rp_northside_v1'"], [40, "2/2 (1.4 GB total) - Downloaded! 'Northside RP - rp_northside_v1'"],
+	var steps = [[1, "Retrieving server info..."], [3, "1/2 (1.4 GB total) - Downloading 'VCMod Content'"], [9, "1/2 (1.4 GB total) - Downloaded! 'VCMod Content'"], [40, "2/2 (1.4 GB total) - Downloaded! 'Northside RP - rp_northside_v1'"],
 		[58, "Sending client info..."], [62, "Client info sent!"], [68, "Starting Lua..."]];
 	steps.forEach(function (s) { setTimeout(function () { SetStatusChanged(s[1]); }, s[0] * 1000); });
+	setTimeout(function () { DownloadingFile("Workshop content 'Northside RP - rp_northside_v1'"); }, 11000);
 	setTimeout(function () { SetFilesTotal(346); var n = 346, t = setInterval(function () { n -= 14; SetFilesNeeded(Math.max(n, 0)); DownloadingFile("materials/x.png"); if (n <= 0) { clearInterval(t); } }, 500); }, 43000);
 }
 </script>
