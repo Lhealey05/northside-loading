@@ -145,38 +145,46 @@
 
 // ------------------------------------------------------------------------------------------ the exits (one per photo)
 var STOPS = [
-	{ img: "bridge", start: 1, shield: 1, names: ["Northside", "Next 4 exits"], line: "Highway 9 runs all the way around the city." },
-	{ img: "highway", start: 1, shield: 1, names: ["Northside"], line: "Speed limit is 65. Traffic cops write the tickets." },
-	{ img: "skyline", start: 1, night: 1, exit: 1, names: ["Riverside Drive", "Downtown"], line: "Casino, cinema and nightclub, a few blocks apart." },
-	{ img: "map", map: 1, names: ["City map"], line: "Blue: police. Red: hospital and fire. Gold: shops and food. Green: gas and the outdoors." },
-	{ img: "mainstreet", exit: 1, names: ["Main Street", "City Center"], line: "Jobs and licenses are at City Hall." },
-	{ img: "police", exit: 1, names: ["Main Street", "Police Station"], line: "Patrol, Traffic, SWAT and CID. Apply on our Discord." },
-	{ img: "fire", exit: 1, names: ["Foundry Road", "Fire Station"], line: "Fires, crashes and rescues. Apply on our Discord." },
-	{ img: "ems", exit: 1, names: ["Union Avenue", "Hospital"], line: "A medic gets you back up with full food and water." },
+	{ img: "bridge", start: 1, shield: 1, names: ["Northside", "Exits 1 to 4"], line: "Highway 9 runs around the city and on through the valley." },
+	{ img: "highway", start: 1, shield: 1, names: ["Northside Valley", "Exits 5 to 7"], line: "Speed limit is 65. Traffic cops write the tickets." },
+	{ img: "skyline", start: 1, night: 1, exit: 1, names: ["Main Street", "Downtown"], line: "Bank, City Hall, hotel, cinema and shops, a few blocks apart." },
+	{ img: "map", map: 1, names: ["City map"], line: "Blue: police. Red: hospital and fire. Orange: shops and food. Purple: fun. Blue line: metro." },
+	{ img: "map2", map: 1, names: ["Valley map"], line: "Behind the tunnels: Hicktown, farms, the lake, the prison and the airfield." },
+	{ img: "mainstreet", exit: 1, names: ["Main Street", "City Hall"], line: "Jobs and licenses are at City Hall." },
+	{ img: "police", exit: 1, names: ["Main Street", "Police Station"], line: "Patrol, Traffic, SWAT, CID and K9. Apply on our forum." },
+	{ img: "fire", exit: 1, names: ["Main Street", "Fire Station"], line: "Fires, crashes and rescues. Apply on our forum." },
+	{ img: "ems", exit: 1, names: ["Commerce Street", "Hospital"], line: "A medic gets you back up with full food and water." },
 	{ img: "threads", exit: 1, names: ["Main Street", "Northside Threads"], line: "Tops, pants, shoes, hats and jewelry. Your first outfit is free." },
-	{ img: "suburbs", exit: 2, names: ["Old Mill Road", "Suburbs"], line: "Want a house with a yard? See the estate agent downtown." },
-	{ img: "farm", exit: 2, names: ["Old Mill Road", "Farms"], line: "Plant a field, harvest it and sell at the co-op in the barn." },
-	{ img: "bazaar", exit: 3, names: ["Quay Street", "Old Town Bazaar"], line: "Rent a stall and sell what you have." },
-	{ img: "beach", exit: 3, names: ["Shore Road", "Beach"], line: "Motel, diner, beach bar and a pier to fish from." },
-	{ img: "docks", exit: 4, names: ["Union Avenue", "Docks"], line: "Fish Market, freight depot and the scrapyard." },
-	{ img: "lake", brown: 1, exit: 1, names: ["Forest Road", "Lake"], line: "Fish off the dock, chop wood and saw planks at the mill." },
+	{ img: "metro", tab: "Metro", names: ["Next train", "Ten stations"], line: "The metro runs around the city and through the tunnel to the valley." },
+	{ img: "bazaar", exit: 2, names: ["Second Street", "Bazaar"], line: "Rent a stall and sell what you have." },
+	{ img: "docks", exit: 2, names: ["Union Avenue", "Docks"], line: "Fish market, freight depot and the harbor." },
+	{ img: "pier", exit: 3, names: ["Ocean Drive", "Ocean Pier"], line: "Ferris wheel, carousel, bumper cars and a beach to swim at." },
+	{ img: "suburbs", exit: 4, names: ["Eastgate Road", "Maple Heights"], line: "Want a house with a yard? See the estate agent downtown." },
+	{ img: "stadium", exit: 4, names: ["Stadium Way", "Northside Stadium"], line: "The race track and the fairground are right behind it." },
+	{ img: "hills", exit: 4, names: ["Vista Drive", "Overlook Hills"], line: "Mansions with a view of the whole city." },
+	{ img: "farm", exit: 5, names: ["County Road 12", "Farmlands"], line: "Plant a field, harvest it and sell at the co-op in the barn." },
+	{ img: "hicktown", exit: 5, names: ["Hickory Street", "Hicktown"], line: "Small town: saloon, bank, general store and its own substation." },
+	{ img: "airfield", exit: 5, names: ["Airport Road", "Airfield"], line: "A runway, three hangars and a small terminal." },
+	{ img: "prison", exit: 6, names: ["Prison Road", "State Prison"], line: "Long sentences end up here. Prison jobs, visits and a yard." },
+	{ img: "lake", brown: 1, exit: 7, names: ["Lake Road", "Blackwater Lake"], line: "Fish off the dock, chop wood and saw planks at the mill." },
 	{ img: "tunnel", shield: 1, names: ["Tunnel ahead"], line: "Turn on your headlights: press F." },
 	{ img: "cell", tab: "No exit", names: ["Police Station", "Custody"], line: "You do your time in gray. Your own clothes wait for you." },
-	{ img: "citynight", night: 1, exit: 1, names: ["Main Street", "City Center"], line: "Bank, City Hall, police and fire station, shops and food." },
-	{ img: "casino", night: 1, exit: 1, names: ["Riverside Drive", "Casino"], line: "Slots, blackjack and roulette at the Royal Crown." },
-	{ img: "cinema", night: 1, exit: 1, names: ["Second Street", "Palace Cinema"], line: "Now showing: The Last Summit." }
+	{ img: "street", exit: 2, names: ["Second Street", "Old Town"], line: "Hold X to talk to people. G sets how far your voice goes." },
+	{ img: "casino", night: 1, exit: 3, names: ["Ocean Drive", "Casino"], line: "Slots, blackjack, roulette and a free spin of the daily wheel." },
+	{ img: "fair", exit: 4, names: ["Stadium Way", "Fairground"], line: "Roller coaster, drop tower and a carousel." }
 ];
 
 // --------------------------------------------------------------------------- the message board (3 lines of 20 at most)
 var TIPS = [
 	["HOLD Q FOR YOUR", "INVENTORY", "AND HEALTH"], ["PRESS F1 FOR", "RULES AND LAWS,", "CRAFTING, SKILLS"], ["PRESS F4 TO", "ADD BUDDIES"],
 	["PRESS Z FOR", "YOUR PHONE"], ["HOLD X TO TALK", "G: WHISPER,", "NORMAL OR YELL"], ["BUCKLE UP", "K IS YOUR", "SEAT BELT"],
-	["IN A CAR", "HOLD C FOR", "THE CAR MENU"], ["PARKED?", "L LOCKS", "YOUR CAR"], ["EMERGENCY?", "TYPE /911", "IN CHAT"],
-	["NOT URGENT?", "TYPE /311", "IN CHAT"], ["NEED WORK?", "JOB CENTER IS", "AT CITY HALL"], ["NO RDM", "NEVER ATTACK", "WITHOUT A REASON"],
+	["IN A CAR", "HOLD C FOR", "THE CAR MENU"], ["PARKED?", "L LOCKS", "YOUR CAR"], ["EMERGENCY?", "PRESS Z AND", "CALL 911"],
+	["NEED A TAXI?", "PRESS Z AND", "OPEN SERVICES"], ["NEED WORK?", "JOB CENTER IS", "AT CITY HALL"], ["NO RDM", "NEVER ATTACK", "WITHOUT A REASON"],
 	["NO VDM", "CARS ARE NOT", "WEAPONS"], ["NEW LIFE RULE", "FORGET WHAT", "KILLED YOU"], ["STAY IN", "CHARACTER IN", "LOCAL CHAT"],
 	["NO ROBBERIES AT", "CITY HALL OR", "THE HOSPITAL"], ["ROUNDABOUT AHEAD", "YIELD TO CARS", "FROM THE LEFT"], ["DEEP WATER", "YOU CAN DROWN", "COME UP FOR AIR"],
-	["FIRST VISIT?", "THE BIG DOWNLOAD", "IS ONLY ONCE"], ["POLICE, EMS, FIRE", "APPLY ON", "OUR DISCORD"], ["RAN A RED LIGHT?", "THE FINE IS", "$1,000"],
-	["SPEEDING", "WILL COST YOU", "$1,500"]
+	["FIRST VISIT?", "THE BIG DOWNLOAD", "IS ONLY ONCE"], ["POLICE, EMS, FIRE", "APPLY ON", "OUR FORUM"], ["POLICE DOG NEARBY?", "IT SMELLS DRUGS", "IN YOUR POCKETS"], ["RAN A RED LIGHT?", "THE FINE IS", "$1,000"],
+	["SPEEDING", "WILL COST YOU", "$1,500"], ["TIRED LEGS?", "LOOK AT A CHAIR", "AND PRESS E"], ["TAKE THE METRO", "TEN STATIONS,", "CITY AND VALLEY"],
+	["STUCK?", "HOLD Q, PRESS", "I'M STUCK"], ["DIRTY CAR?", "WASH IT IN TOWN", "OR IN HICKTOWN"]
 ];
 
 function el(id) { return document.getElementById(id); }
