@@ -6,185 +6,107 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 	/* Everything is sized in rem: 1rem = 10px on a 1920x1080 screen, and it scales with the screen. */
-	@font-face { font-family: Overpass; font-weight: 600; font-display: block; src: url(overpass-600.woff2) format("woff2"); }
-	@font-face { font-family: Overpass; font-weight: 700; font-display: block; src: url(overpass-700.woff2) format("woff2"); }
-	@font-face { font-family: Overpass; font-weight: 800; font-display: block; src: url(overpass-800.woff2) format("woff2"); }
-	:root { --green: #00634c; --brown: #63401f; --blue: #0b4a94; --road: #323436; --line: #f3b61f; }
-	html { font-size: 10px; font-size: calc(100vh / 108); font-size: min(calc(100vh / 108), calc(100vw / 176)); }
-	html, body { margin: 0; height: 100%; overflow: hidden; background: #1c2733; color: #fff; font-family: Overpass, "Trebuchet MS", sans-serif; font-weight: 600; cursor: default; }
+	@font-face { font-family: Shoulders; font-weight: 800; font-display: block; src: url(big-shoulders-display-latin-800-normal.woff2) format("woff2"); }
+	@font-face { font-family: Barlow; font-weight: 500; font-display: block; src: url(barlow-latin-500-normal.woff2) format("woff2"); }
+	@font-face { font-family: Barlow; font-weight: 600; font-display: block; src: url(barlow-latin-600-normal.woff2) format("woff2"); }
+	:root { --ink: #060a14; --blue: #1c86ff; --ice: #eaf2ff; --mist: #a9bbd6; }
+	html { font-size: 10px; font-size: calc(100vh / 108); font-size: min(calc(100vh / 108), calc(100vw / 170)); }
+	html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ink); color: var(--ice); font-family: Barlow, "Segoe UI", sans-serif; font-weight: 500; cursor: default; }
 	p, h1 { margin: 0; font-weight: inherit; }
 
-	/* the view through the windshield */
-	#view { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 0; isolation: isolate; }
-	.photo { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; opacity: 0; z-index: 2; }
-	.photo.on { opacity: 1; transition: opacity 1.4s linear; }
-	.photo.under { opacity: 1; z-index: 1; }
-	.photo img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: 56% 50%; }
-	.photo.on img { animation: ahead 14s linear forwards; }
-	@keyframes ahead { from { transform: scale(1.01); } to { transform: scale(1.09); } }
-	.photo.map { background: #2c3c1c url(mapback.jpg) center / cover; }
-	.photo.map img { left: auto; right: 0; width: auto; height: calc(100% - 12rem); object-fit: contain; animation: none !important; box-shadow: 0 0 5rem rgba(0, 0, 0, .6); }
-	#shade { position: absolute; left: 0; right: 0; bottom: 0; height: 46rem; background: linear-gradient(to top, rgba(12, 15, 19, .86) 26%, rgba(12, 15, 19, .5) 55%, rgba(12, 15, 19, 0)); }
+	/* a scene: the place far away and out of focus, the people in front of it; both move at their own speed */
+	.scene { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; opacity: 0; z-index: 0; }
+	.scene.on { opacity: 1; z-index: 2; transition: opacity 1.5s linear; }
+	.scene.off { opacity: 1; z-index: 1; }
+	.scene img { position: absolute; left: -7.5%; top: -7.5%; width: 115%; height: 115%; object-fit: cover; will-change: transform; }
+	.scene.on .back, .scene.off .back { animation: backA 14s linear forwards; }
+	.scene.on .front, .scene.off .front { animation: frontA 14s linear forwards; }
+	.scene.b .back { animation-name: backB; } .scene.b .front { animation-name: frontB; }
+	@keyframes backA { from { transform: translate3d(1.1%, 0, 0) scale(1.0); } to { transform: translate3d(-.5%, 0, 0) scale(1.03); } }
+	@keyframes frontA { from { transform: translate3d(3.4%, .4%, 0) scale(1.015); } to { transform: translate3d(-1.2%, 0, 0) scale(1.06); } }
+	@keyframes backB { from { transform: translate3d(-1.1%, 0, 0) scale(1.03); } to { transform: translate3d(.7%, 0, 0) scale(1.0); } }
+	@keyframes frontB { from { transform: translate3d(-1.6%, 0, 0) scale(1.06); } to { transform: translate3d(2.6%, .4%, 0) scale(1.015); } }
 
-	/* road signs: they come closer from the end of the road, and pass overhead */
-	#gantry { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 56% 50%; transition: transform 1.25s cubic-bezier(.12, .78, .24, 1), opacity .45s linear; }
-	#gantry.far { transform: scale(.22); opacity: 0; transition: none; }
-	#gantry.pass { transform: scale(2.7); opacity: 0; transition: transform .75s cubic-bezier(.55, 0, .9, .4), opacity .25s linear .5s; }
-	#signs { position: absolute; left: 6rem; top: 8.6rem; min-width: 46rem; max-width: 74rem; }
-	.post { position: absolute; top: -300rem; bottom: 2rem; width: 1.3rem; background: linear-gradient(to right, #7d8387, #c3c8cb 40%, #6c7276); }
-	.post.a { left: 15%; } .post.b { right: 15%; }
-	.board { position: relative; border-radius: 1.9rem; padding: .55rem; box-shadow: 0 1.4rem 3.4rem rgba(0, 0, 0, .34); }
-	.face { border: .42rem solid #fff; border-radius: 1.4rem; }
-	#tab { position: absolute; right: 0; bottom: calc(100% - .3rem); padding: .4rem; border-radius: 1.4rem; background: inherit; }
-	#tab .face { border-radius: 1.1rem; border-width: .34rem; padding: .75rem 1.7rem .15rem; font-size: 3rem; line-height: 1; font-weight: 700; white-space: nowrap; }
-	#tab b { font-weight: 800; font-size: 4rem; margin-left: .7rem; vertical-align: -.12em; }
-	#guide { background: var(--green); }
-	#guide.brown { background: var(--brown); }
-	#guide > .face { display: flex; align-items: center; padding: 2.1rem 2.8rem 1.1rem 3rem; }
-	#names { flex: 1; font-weight: 700; font-size: 5.5rem; line-height: 1.12; letter-spacing: -.01em; white-space: nowrap; }
-	#names span { display: block; }
-	#shield { width: 8.6rem; height: 8.6rem; margin: -.8rem 2.4rem 0 0; flex: none; }
-	#arrow { width: 7.4rem; height: 7.4rem; margin: -.8rem 0 0 3.4rem; flex: none; }
-	#info { margin-top: 1.1rem; background: var(--blue); border-radius: 1.5rem; }
-	#info .face { border-radius: 1.1rem; border-width: .34rem; padding: 1.25rem 2.4rem .85rem; font-size: 2.7rem; line-height: 1.24; font-weight: 600; }
+	/* lamps of the police, the fire department and the medics: they sweep over the picture */
+	.lamp { position: absolute; left: -10%; top: -20%; width: 70%; height: 130%; opacity: 0; }
+	.lamp.one { background: radial-gradient(closest-side, rgba(255, 34, 28, .42), rgba(255, 34, 28, 0)); }
+	.lamp.two { left: 14%; background: radial-gradient(closest-side, rgba(32, 96, 255, .46), rgba(32, 96, 255, 0)); }
+	.police .lamp.one { animation: flash 1.15s linear infinite; }
+	.police .lamp.two { animation: flash 1.15s linear .575s infinite; }
+	.red .lamp.one { animation: sweep 1.5s ease-in-out infinite; }
+	@keyframes flash { 0%, 46%, 100% { opacity: 0; } 5%, 12% { opacity: 1; } 16% { opacity: .15; } 21%, 28% { opacity: 1; } 36% { opacity: .1; } }
+	@keyframes sweep { 0%, 100% { opacity: .05; } 45%, 55% { opacity: .9; } }
 
-	#logo { position: absolute; right: 5rem; top: 4rem; width: 15rem; height: 15rem; transition: opacity 1s linear; }
-	.atlas #logo { opacity: 0; }
+	#ground { position: absolute; left: 0; right: 0; bottom: 0; height: 62rem; z-index: 3; background: linear-gradient(to top, rgba(6, 10, 20, .96) 4%, rgba(6, 10, 20, .74) 32%, rgba(6, 10, 20, .3) 64%, rgba(6, 10, 20, 0)); }
+	#corner { position: absolute; left: 0; bottom: 0; width: 96rem; height: 72rem; z-index: 3; background: radial-gradient(farthest-side at 0 100%, rgba(6, 10, 20, .86), rgba(6, 10, 20, .5) 55%, rgba(6, 10, 20, 0)); }
 
-	/* message board: amber lamps, the way highway departments use them */
-	#lamps { position: absolute; left: 6rem; bottom: 19.2rem; width: 63.4rem; height: 17.4rem; border-radius: .8rem; background: #0b0b0a; box-shadow: 0 0 0 .7rem #2a2c2e, 0 0 0 .9rem #4a4d50, 0 1.6rem 3rem rgba(0, 0, 0, .4); }
+	#logo { position: absolute; left: 6.4rem; top: 5rem; width: 14.5rem; height: 14.5rem; z-index: 4; }
 
-	#status { position: absolute; left: 6rem; bottom: 13.6rem; font-size: 2.6rem; line-height: 1.2; font-weight: 600; white-space: nowrap; }
-	#discord { position: absolute; right: 6rem; bottom: 13.6rem; font-size: 2.1rem; line-height: 1.25; text-align: right; }
-	#discord b { display: block; font-size: 2.5rem; font-weight: 800; }
+	#words { position: absolute; left: 7rem; bottom: 15.6rem; z-index: 4; max-width: 104rem; }
+	#title { font-family: Shoulders, Impact, sans-serif; font-weight: 800; font-size: 17.5rem; line-height: .86; letter-spacing: -.012em; color: #fff; white-space: nowrap; }
+	#line { margin-top: 2.4rem; font-size: 3rem; line-height: 1.3; max-width: 104rem; color: var(--ice); }
+	#words.new #title { animation: rise .75s cubic-bezier(.16, .8, .24, 1) both; }
+	#words.new #line { animation: rise .75s cubic-bezier(.16, .8, .24, 1) .12s both; }
+	#words.old { opacity: 0; transition: opacity .4s linear; }
+	@keyframes rise { from { clip-path: inset(0 0 100% 0); transform: translateY(2.4rem); } to { clip-path: inset(-10% -5% -20% -5%); transform: none; } }
 
-	/* the road along the bottom, seen from above: the blue car is how far you are */
-	#road { position: absolute; left: 0; right: 0; bottom: 0; height: 12rem; background: var(--road) url(asphalt.jpg); overflow: hidden; }
-	#road i { position: absolute; left: 0; right: 0; height: .4rem; background: #dfe1e0; opacity: .85; }
-	#road i.t { top: .45rem; } #road i.b { bottom: .45rem; }
-	#dashes { position: absolute; top: 5.75rem; left: 0; right: -30rem; height: .5rem; background: repeating-linear-gradient(to right, var(--line) 0, var(--line) 8rem, transparent 8rem, transparent 24rem); animation: roll 1s linear infinite; }
-	@keyframes roll { from { transform: translateX(0); } to { transform: translateX(-24rem); } }
-	.car { position: absolute; left: 0; width: 9.2rem; height: 4.4rem; overflow: visible; }
-	#me { top: 6.7rem; transition: transform 1.6s cubic-bezier(.3, .1, .3, 1); }
-	#beams { opacity: 0; transition: opacity 1.5s linear; }
-	.night #beams { opacity: 1; }
-	.other { top: 1.1rem; animation: oncoming 3.4s linear forwards; }
-	@keyframes oncoming { from { transform: translateX(105vw) scaleX(-1); } to { transform: translateX(-14rem) scaleX(-1); } }
+	/* one key and what it does */
+	#tip { position: absolute; right: 7rem; bottom: 15.8rem; z-index: 4; display: flex; align-items: center; justify-content: flex-end; font-size: 2.5rem; font-weight: 500; line-height: 1.25; transition: opacity .5s linear; }
+	#tip.gone { opacity: 0; }
+	#does { max-width: 46rem; text-shadow: 0 0 1.4rem rgba(6, 10, 20, .9); }
+	#key { flex: none; min-width: 3.2rem; margin-right: 1.8rem; padding: 1.05rem 1.5rem .95rem; text-align: center; border-radius: .9rem; font-weight: 600; font-size: 3rem; line-height: 1; color: #0c1424; background: linear-gradient(#fdfeff, #d9e3f2); box-shadow: 0 .55rem 0 #8496b3, 0 .9rem 1.6rem rgba(0, 0, 0, .5); }
 
-	/* where the road goes */
-	#town { position: absolute; left: calc(100vw - 66rem); bottom: 11.4rem; }
-	#town .leg { position: absolute; bottom: 0; width: .7rem; height: 6rem; background: linear-gradient(to right, #7d8387, #c3c8cb 40%, #6c7276); }
-	#town .leg.a { left: 22%; } #town .leg.b { right: 22%; }
-	#town .board { margin-bottom: 3rem; padding: .32rem; border-radius: .9rem; background: var(--green); }
-	#town .face { border-radius: .65rem; border-width: .26rem; padding: .85rem 1.5rem .35rem; font-size: 2.7rem; line-height: 1.12; font-weight: 700; white-space: nowrap; text-align: center; }
-	#miles { display: block; font-size: 2.1rem; }
+	#way { position: absolute; left: 7rem; right: 7rem; bottom: 10.6rem; height: .55rem; z-index: 4; border-radius: .3rem; background: rgba(190, 212, 246, .22); overflow: hidden; }
+	#way i { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: .3rem; background: var(--blue); transform: translateX(-100%); transition: transform 1.3s cubic-bezier(.3, .1, .3, 1); }
+	#status, #discord { position: absolute; bottom: 5.8rem; z-index: 4; font-size: 2.3rem; line-height: 1.25; white-space: nowrap; color: var(--mist); }
+	#status { left: 7rem; } #discord { right: 7rem; }
+	#discord b { font-weight: 600; color: var(--ice); }
 
-	@media (max-aspect-ratio: 3/2) { #discord { bottom: 26rem; } #town { left: calc(100vw - 60rem); } }
-	@media (prefers-reduced-motion: reduce) {
-		#gantry, #gantry.pass { transform: none; transition: opacity .4s linear; }
-		.photo.on img, #dashes, .other { animation: none; }
-		.other { display: none; }
-	}
+	@media (max-aspect-ratio: 3/2) { #tip { bottom: 44rem; } #title { font-size: 14rem; } }
+	@media (prefers-reduced-motion: reduce) { .scene img, .lamp, #words.new #title, #words.new #line { animation: none !important; } }
 </style>
 </head>
 <body>
-<div id="view"><div class="photo" id="p0"></div><div class="photo" id="p1"></div></div>
-<div id="shade"></div>
+<div class="scene" id="s0"></div>
+<div class="scene" id="s1"></div>
+<div id="ground"></div>
+<div id="corner"></div>
 
-<div id="gantry" class="far">
-	<div id="signs">
-		<div class="post a"></div><div class="post b"></div>
-		<div class="board" id="guide">
-			<div id="tab"><div class="face" id="exit"></div></div>
-			<div class="face">
-				<svg id="shield" viewBox="0 0 86 86"><rect x="1" y="1" width="84" height="84" rx="8" fill="#111"/><ellipse cx="43" cy="43" rx="38" ry="34" fill="#fff"/><text x="43" y="63" text-anchor="middle" font-size="58" font-weight="800" fill="#111" font-family="Overpass, sans-serif">9</text></svg>
-				<div id="names"></div>
-				<svg id="arrow" viewBox="0 0 74 74"><path d="M70 4v45L55 34 15 74 0 59l40-40L25 4z" fill="#fff"/></svg>
-			</div>
-		</div>
-		<div class="board" id="info"><div class="face" id="line"></div></div>
-	</div>
-</div>
-
-<img id="logo" src="logo.png" alt="Northside RP">
-<canvas id="lamps"></canvas>
+<img id="logo" src="logo.webp" alt="Northside RP">
+<div id="words"><h1 id="title"></h1><p id="line"></p></div>
+<div id="tip" class="gone"><span id="key"></span><span id="does"></span></div>
+<div id="way"><i id="done"></i></div>
 <p id="status">Joining the server</p>
-<p id="discord">Join our Discord <b>discord.gg/pXd8MqXhMG</b></p>
-
-<div id="town">
-	<div class="leg a"></div><div class="leg b"></div>
-	<div class="board"><div class="face"><span id="place">Northside</span><span id="miles">12 miles</span></div></div>
-</div>
-<div id="road">
-	<i class="t"></i><i class="b"></i>
-	<div id="dashes"></div>
-	<div id="traffic"></div>
-	<svg class="car" id="me" viewBox="0 0 250 120">
-		<defs>
-			<linearGradient id="beam" x1="0" x2="1"><stop offset="0" stop-color="#fff3cf" stop-opacity=".75"/><stop offset="1" stop-color="#fff3cf" stop-opacity="0"/></linearGradient>
-			<g id="car">
-				<rect x="8" y="16" width="238" height="100" rx="30" fill="#000" opacity=".32"/>
-				<g fill="#141516"><rect x="38" y="4" width="36" height="14" rx="4"/><rect x="38" y="102" width="36" height="14" rx="4"/><rect x="178" y="4" width="36" height="14" rx="4"/><rect x="178" y="102" width="36" height="14" rx="4"/><path d="M146 12l8-9h9l-4 10zM146 108l8 9h9l-4-10z"/></g>
-				<path class="body" d="M16 28Q24 13 52 11H196Q226 13 238 30Q246 44 246 60Q246 76 238 90Q226 107 196 109H52Q24 107 16 92Q8 78 8 60Q8 42 16 28Z"/>
-				<path d="M16 28Q24 13 52 11H196Q226 13 238 30L232 36Q218 22 192 21H56Q32 22 22 34ZM16 92Q24 107 52 109H196Q226 107 238 90L232 84Q218 98 192 99H56Q32 98 22 86Z" fill="#000" opacity=".2"/>
-				<path d="M182 27Q204 60 182 93M232 47Q214 45 198 40M232 73Q214 75 198 80" fill="none" stroke="#000" stroke-opacity=".22" stroke-width="2.5"/>
-				<path d="M150 24L180 30Q192 60 180 90L150 96Q158 60 150 24ZM62 26L44 32Q36 60 44 88L62 94Q56 60 62 26ZM68 19H146L142 25H72ZM68 101H146L142 95H72Z" fill="#0f151b"/>
-				<path d="M158 31L172 34Q178 46 179 56L163 52Q162 41 158 31Z" fill="#fff" opacity=".16"/>
-				<path d="M236 33l5 11-9 1-4-9zM236 87l5-11-9-1-4 9z" fill="#fff6d8"/>
-				<path d="M15 32l9-1v15l-13 1zM15 88l9 1V74l-13-1z" fill="#d3222a"/>
-			</g>
-		</defs>
-		<g id="beams"><path d="M238 36L560 -20V70L238 46Z" fill="url(#beam)"/><path d="M238 74L560 50V140L238 84Z" fill="url(#beam)"/></g>
-		<use href="#car" style="fill:#0078f8"/>
-	</svg>
-</div>
+<p id="discord">Join our Discord: <b>discord.gg/pXd8MqXhMG</b></p>
 
 <script>
 /* Garry's Mod shows this page while you join. It calls GameDetails, SetFilesTotal, SetFilesNeeded, DownloadingFile and
-   SetStatusChanged below. Open index.html#demo in a browser to watch it without the game. */
+   SetStatusChanged below. Open index.html#demo in a browser to watch it without the game, index.html#casino starts there. */
 
-// ------------------------------------------------------------------------------------------ the exits (one per photo)
-var STOPS = [
-	{ img: "bridge", start: 1, shield: 1, names: ["Northside", "Exits 1 to 4"], line: "Highway 9 runs around the city and on through the valley." },
-	{ img: "highway", start: 1, shield: 1, names: ["Northside Valley", "Exits 5 to 7"], line: "Speed limit is 65. Traffic cops write the tickets." },
-	{ img: "skyline", start: 1, night: 1, exit: 1, names: ["Main Street", "Downtown"], line: "Bank, City Hall, hotel, cinema and shops, a few blocks apart." },
-	{ img: "map", map: 1, names: ["City map"], line: "Blue: police. Red: hospital and fire. Orange: shops and food. Purple: fun. Blue line: metro." },
-	{ img: "map2", map: 1, names: ["Valley map"], line: "Behind the tunnels: Hicktown, farms, the lake, the prison and the airfield." },
-	{ img: "mainstreet", exit: 1, names: ["Main Street", "City Hall"], line: "Jobs and licenses are at City Hall." },
-	{ img: "police", exit: 1, names: ["Main Street", "Police Station"], line: "Patrol, Traffic, SWAT, CID and K9. Apply on our forum." },
-	{ img: "fire", exit: 1, names: ["Main Street", "Fire Station"], line: "Fires, crashes and rescues. Apply on our forum." },
-	{ img: "ems", exit: 1, names: ["Commerce Street", "Hospital"], line: "A medic gets you back up with full food and water." },
-	{ img: "threads", exit: 1, names: ["Main Street", "Northside Threads"], line: "Tops, pants, shoes, hats and jewelry. Your first outfit is free." },
-	{ img: "metro", tab: "Metro", names: ["Next train", "Ten stations"], line: "The metro runs around the city and through the tunnel to the valley." },
-	{ img: "bazaar", exit: 2, names: ["Second Street", "Bazaar"], line: "Rent a stall and sell what you have." },
-	{ img: "docks", exit: 2, names: ["Union Avenue", "Docks"], line: "Fish market, freight depot and the harbor." },
-	{ img: "pier", exit: 3, names: ["Ocean Drive", "Ocean Pier"], line: "Ferris wheel, carousel, bumper cars and a beach to swim at." },
-	{ img: "suburbs", exit: 4, names: ["Eastgate Road", "Maple Heights"], line: "Want a house with a yard? See the estate agent downtown." },
-	{ img: "stadium", exit: 4, names: ["Stadium Way", "Northside Stadium"], line: "The race track and the fairground are right behind it." },
-	{ img: "hills", exit: 4, names: ["Vista Drive", "Overlook Hills"], line: "Mansions with a view of the whole city." },
-	{ img: "farm", exit: 5, names: ["County Road 12", "Farmlands"], line: "Plant a field, harvest it and sell at the co-op in the barn." },
-	{ img: "hicktown", exit: 5, names: ["Hickory Street", "Hicktown"], line: "Small town: saloon, bank, general store and its own substation." },
-	{ img: "airfield", exit: 5, names: ["Airport Road", "Airfield"], line: "A runway, three hangars and a small terminal." },
-	{ img: "prison", exit: 6, names: ["Prison Road", "State Prison"], line: "Long sentences end up here. Prison jobs, visits and a yard." },
-	{ img: "lake", brown: 1, exit: 7, names: ["Lake Road", "Blackwater Lake"], line: "Fish off the dock, chop wood and saw planks at the mill." },
-	{ img: "tunnel", shield: 1, names: ["Tunnel ahead"], line: "Turn on your headlights: press F." },
-	{ img: "cell", tab: "No exit", names: ["Police Station", "Custody"], line: "You do your time in gray. Your own clothes wait for you." },
-	{ img: "street", exit: 2, names: ["Second Street", "Old Town"], line: "Hold X to talk to people. G sets how far your voice goes." },
-	{ img: "casino", night: 1, exit: 3, names: ["Ocean Drive", "Casino"], line: "Slots, blackjack, roulette and a free spin of the daily wheel." },
-	{ img: "fair", exit: 4, names: ["Stadium Way", "Fairground"], line: "Roller coaster, drop tower and a carousel." }
+// ----------------------------------------------------------------------------- the scenes: NAME_b.jpg behind, NAME_f.webp in front
+var SCENES = [
+	{ name: "police", first: 1, lamps: "police", title: "Night shift", line: "Patrol, Traffic, SWAT, CID and K9. Apply on our forum." },
+	{ name: "swat", lamps: "police", title: "SWAT", line: "When it gets loud, they go in first." },
+	{ name: "traffic", first: 1, title: "Slow down", line: "The highway limit is 65. Traffic writes the tickets." },
+	{ name: "race", first: 1, title: "Race day", line: "Rent a car at race control, sign up and line up on the grid." },
+	{ name: "fair", title: "The fair", line: "Roller coaster, drop tower and carousel, right behind the stadium." },
+	{ name: "fire", lamps: "red", title: "First in", line: "Fires, crashes and rescues. The fire department takes applications." },
+	{ name: "ems", lamps: "red", title: "Stay with me", line: "A medic gets you back up with full food and water." },
+	{ name: "k9", title: "Good boy", line: "He smells drugs in your pockets. Walk on by." },
+	{ name: "casino", title: "High roller", line: "Slots, blackjack, roulette and a free spin of the daily wheel." },
+	{ name: "court", title: "All rise", line: "Judge, prosecutor, bailiff and a lawyer for you. Court is in session." },
+	{ name: "mechanic", title: "Built here", line: "Engines, brakes, spoilers, tinted windows and underglow at the speed shop." },
+	{ name: "prison", title: "Doing time", line: "Long sentences end at the state prison: jobs, visits and a yard." },
+	{ name: "street", title: "City Hall", line: "Jobs and licenses start here." },
+	{ name: "gas", title: "Fill it up", line: "Four gas stations. The attendant takes care of your tank." }
 ];
 
-// --------------------------------------------------------------------------- the message board (3 lines of 20 at most)
-var TIPS = [
-	["HOLD Q FOR YOUR", "INVENTORY", "AND HEALTH"], ["PRESS F1 FOR", "RULES AND LAWS,", "CRAFTING, SKILLS"], ["PRESS F4 TO", "ADD BUDDIES"],
-	["PRESS Z FOR", "YOUR PHONE"], ["HOLD X TO TALK", "G: WHISPER,", "NORMAL OR YELL"], ["BUCKLE UP", "K IS YOUR", "SEAT BELT"],
-	["IN A CAR", "HOLD C FOR", "THE CAR MENU"], ["PARKED?", "L LOCKS", "YOUR CAR"], ["EMERGENCY?", "PRESS Z AND", "CALL 911"],
-	["NEED A TAXI?", "PRESS Z AND", "OPEN SERVICES"], ["NEED WORK?", "JOB CENTER IS", "AT CITY HALL"], ["NO RDM", "NEVER ATTACK", "WITHOUT A REASON"],
-	["NO VDM", "CARS ARE NOT", "WEAPONS"], ["NEW LIFE RULE", "FORGET WHAT", "KILLED YOU"], ["STAY IN", "CHARACTER IN", "LOCAL CHAT"],
-	["NO ROBBERIES AT", "CITY HALL OR", "THE HOSPITAL"], ["ROUNDABOUT AHEAD", "YIELD TO CARS", "FROM THE LEFT"], ["DEEP WATER", "YOU CAN DROWN", "COME UP FOR AIR"],
-	["FIRST VISIT?", "THE BIG DOWNLOAD", "IS ONLY ONCE"], ["POLICE, EMS, FIRE", "APPLY ON", "OUR FORUM"], ["POLICE DOG NEARBY?", "IT SMELLS DRUGS", "IN YOUR POCKETS"], ["RAN A RED LIGHT?", "THE FINE IS", "$1,000"],
-	["SPEEDING", "WILL COST YOU", "$1,500"], ["TIRED LEGS?", "LOOK AT A CHAIR", "AND PRESS E"], ["TAKE THE METRO", "TEN STATIONS,", "CITY AND VALLEY"],
-	["STUCK?", "HOLD Q, PRESS", "I'M STUCK"], ["DIRTY CAR?", "WASH IT IN TOWN", "OR IN HICKTOWN"]
+// ----------------------------------------------------------------------------------------------------------- what the keys do
+var KEYS = [
+	["Q", "Hold it for your inventory and your health"], ["Z", "Your phone: 911, taxi, bank, messages"], ["X", "Hold it to talk to people nearby"],
+	["G", "Whisper, talk or yell"], ["K", "Seat belt. Crash without it and you fly"], ["C", "Hold it in a car for the car menu"],
+	["L", "Locks your car"], ["H", "Hands up"], ["E", "Talk, use things, sit down"], ["F1", "Rules, laws, crafting and skills"],
+	["F4", "Add buddies who may use your things"], ["B", "Radio of police, fire and EMS"]
 ];
 
 function el(id) { return document.getElementById(id); }
@@ -194,132 +116,85 @@ function shuffled(list) {
 	return a;
 }
 
-// ------------------------------------------------------------------------------------------------------ photos and signs
-var route = [], at = -1, layer = 0;
+// ------------------------------------------------------------------------------------------------------------ one after another
+var route = [], at = -1, layer = 0, STAY = 10500;
 (function () {
-	var first = shuffled(STOPS.filter(function (s) { return s.start; })), rest = shuffled(STOPS.filter(function (s) { return !s.start && !s.map; }));
-	var map = STOPS.filter(function (s) { return s.map; });
-	route = [first[0]].concat(rest.slice(0, 2), map, rest.slice(2, 8), [first[1]], rest.slice(8), [first[2]]);
-	// two photos of the same kind of place in a row look like a mistake: keep exits changing where possible
-	for (var i = 2; i < route.length - 1; i++) {
-		if (route[i].exit && route[i].exit === route[i - 1].exit) {
-			for (var j = i + 1; j < route.length; j++) {
-				if (route[j].exit !== route[i].exit && !route[j].map) { var t = route[i]; route[i] = route[j]; route[j] = t; break; }
-			}
+	var first = shuffled(SCENES.filter(function (s) { return s.first; }))[0];
+	route = [first].concat(shuffled(SCENES.filter(function (s) { return s !== first; })));
+	// two with flashing lamps in a row are too much
+	for (var i = 1; i < route.length; i++) {
+		if (route[i].lamps && route[i - 1].lamps) {
+			for (var j = i + 1; j < route.length; j++) { if (!route[j].lamps) { var t = route[i]; route[i] = route[j]; route[j] = t; break; } }
 		}
 	}
+	SCENES.forEach(function (s) { if (location.hash.indexOf(s.name) > 0) { route = [s].concat(route.filter(function (o) { return o !== s; })); } });
 })();
 
-// index.html#casino starts at the casino
-STOPS.forEach(function (s) {
-	if (location.hash.indexOf(s.img) > 0) { route = [s].concat(route.filter(function (o) { return o !== s; })); }
-});
-
-function load(stop, done) {
-	if (stop.pic) { if (done) { done(stop.pic); } return; }
-	var pic = new Image();
-	pic.onload = function () { stop.pic = pic; if (done) { done(pic); } };
-	pic.onerror = function () { if (done) { done(null); } };
-	pic.src = stop.img + ".jpg";
+function load(scene, done) {
+	if (scene.pics) { if (done) { done(scene.pics); } return; }
+	var back = new Image(), front = new Image(), left = 2, bad = false;
+	function one(ok) {
+		if (!ok) { bad = true; }
+		if (--left) { return; }
+		if (!bad) { scene.pics = [back, front]; }
+		if (done) { done(bad ? null : scene.pics); }
+	}
+	back.onload = front.onload = function () { one(true); };
+	back.onerror = front.onerror = function () { one(false); };
+	back.className = "back"; front.className = "front";
+	back.src = scene.name + "_b.jpg"; front.src = scene.name + "_f.webp";
 }
 
-function writeSign(stop) {
-	el("guide").className = "board" + (stop.brown ? " brown" : "");
-	el("names").innerHTML = stop.names.map(function (n) { return "<span>" + n + "</span>"; }).join("");
-	el("shield").style.display = stop.shield ? "" : "none";
-	el("arrow").style.display = stop.exit ? "" : "none";
-	el("tab").style.display = stop.exit || stop.tab ? "" : "none";
-	el("exit").innerHTML = stop.tab || "Exit<b>" + stop.exit + "</b>";
-	el("line").textContent = stop.line;
-	// the blue sign is as wide as the green one, the green one as wide as its words
-	el("info").style.width = ""; el("signs").style.width = "";
-	el("info").style.display = "none";
-	var width = Math.max(el("guide").offsetWidth, 1);
-	el("info").style.display = "";
-	el("signs").style.width = width + "px";
+function write(scene) {
+	el("title").textContent = scene.title;
+	el("line").textContent = scene.line;
+	el("words").className = "";
+	el("words").offsetWidth;
+	el("words").className = "new";
 }
 
-function drive() {
-	var n = (at + 1) % route.length, stop = route[n];
-	load(stop, function (pic) {
-		if (!pic && at >= 0) { at = n; return setTimeout(drive, 400); }      // photo missing: next exit
-		var first = at < 0, old = el("p" + layer), now;
+function show() {
+	var n = (at + 1) % route.length, scene = route[n];
+	load(scene, function (pics) {
+		if (!pics) { at = n; return setTimeout(show, 500); }                 // pictures missing: the next one
+		var first = at < 0, old = el("s" + layer), now;
 		at = n;
 		layer = 1 - layer;
-		now = el("p" + layer);
+		now = el("s" + layer);
 		now.innerHTML = "";
-		now.className = "photo" + (stop.map ? " map" : "");
-		if (pic) { now.appendChild(pic); }
+		now.className = "scene" + (n % 2 ? " b" : "") + (scene.lamps ? " " + scene.lamps : "");
+		now.appendChild(pics[0]);
+		if (scene.lamps) { now.insertAdjacentHTML("beforeend", '<div class="lamp one"></div><div class="lamp two"></div>'); }
+		now.appendChild(pics[1]);
 		now.offsetWidth;
 		now.className += " on";
-		if (!first) {                     // the last photo stays underneath until the new one covers it
-			old.className = old.className.replace(" on", " on under");
-			setTimeout(function () { old.className = "photo"; old.innerHTML = ""; }, 1600);
+		if (!first) {                                                        // the last scene stays underneath until the new one covers it
+			old.className = old.className.replace(" on", " off");
+			setTimeout(function () { old.className = "scene"; old.innerHTML = ""; }, 1700);
+			el("words").className = "old";
 		}
-		if (!first) { el("gantry").className = "pass"; }
-		setTimeout(function () {
-			document.body.className = stop.night ? "night" : stop.map ? "atlas" : "";
-			writeSign(stop);
-			el("gantry").className = "far";
-			el("gantry").offsetWidth;
-			el("gantry").className = "";
-		}, first ? 60 : 780);
+		setTimeout(function () { write(scene); }, first ? 0 : 520);
 		load(route[(n + 1) % route.length]);
-		setTimeout(drive, stop.map ? 15000 : 9500);
+		setTimeout(show, STAY);
 	});
 }
 
-// ---------------------------------------------------------------------------------------------------- the message board
-var FONT = { A: "0E11111F111111", B: "1E11111E11111E", C: "0E11101010110E", D: "1E11111111111E", E: "1F10101E10101F", F: "1F10101E101010", G: "0E11101711110F", H: "1111111F111111",
-	I: "0E04040404040E", J: "0702020202120C", K: "11121418141211", L: "1010101010101F", M: "111B1515111111", N: "11111915131111", O: "0E11111111110E", P: "1E11111E101010", Q: "0E11111115120D",
-	R: "1E11111E141211", S: "0F10100E01011E", T: "1F040404040404", U: "1111111111110E", V: "11111111110A04", W: "11111115151B11", X: "11110A040A1111", Y: "11110A04040404", Z: "1F01020408101F",
-	0: "0E11131519110E", 1: "040C040404040E", 2: "0E11010204081F", 3: "1F02040201110E", 4: "02060A121F0202", 5: "1F101E0101110E", 6: "0608101E11110E", 7: "1F010204080808", 8: "0E11110E11110E", 9: "0E11110F01020C",
-	"/": "01010204081010", "?": "0E110102040004", ":": "00040000000400", ",": "00000000040408", ".": "0000000000000C", "$": "040F140E051E04", "-": "0000001F000000", "!": "04040404040004", "'": "04040800000000", "+": "0004041F040400" };
-var COLS = 124, ROWS = 33, tips = shuffled(TIPS), tipAt = 0, unlit = null, held = null;
-
-function lamps(lines) {
-	var c = el("lamps"), k = window.devicePixelRatio || 1, w = Math.round(c.clientWidth * k), h = Math.round(c.clientHeight * k), g, i, j;
-	if (!w || !c.getContext) { return; }
-	if (c.width !== w || c.height !== h) { c.width = w; c.height = h; unlit = null; }
-	g = c.getContext("2d");
-	var step = Math.min(w / (COLS + 2), h / (ROWS + 2)), x0 = (w - COLS * step) / 2 + step / 2, y0 = (h - ROWS * step) / 2 + step / 2;
-	function dot(ctx, x, y, r) { ctx.moveTo(x0 + x * step + r, y0 + y * step); ctx.arc(x0 + x * step, y0 + y * step, r, 0, 6.3); }
-	if (!unlit) {
-		unlit = document.createElement("canvas"); unlit.width = w; unlit.height = h;
-		var u = unlit.getContext("2d");
-		u.fillStyle = "#0b0b0a"; u.fillRect(0, 0, w, h);
-		u.fillStyle = "#26211a"; u.beginPath();
-		for (j = 0; j < ROWS; j++) { for (i = 0; i < COLS; i++) { dot(u, i, j, step * 0.34); } }
-		u.fill();
-	}
-	g.drawImage(unlit, 0, 0);
-	g.beginPath();
-	var top = Math.round((ROWS - (lines.length * 7 + (lines.length - 1) * 3)) / 2);
-	lines.forEach(function (text, n) {
-		var left = Math.round((COLS - (text.length * 6 - 1)) / 2);
-		for (i = 0; i < text.length; i++) {
-			var bits = FONT[text.charAt(i)];
-			if (!bits) { continue; }
-			for (var row = 0; row < 7; row++) {
-				var b = parseInt(bits.substr(row * 2, 2), 16);
-				for (var col = 0; col < 5; col++) { if (b & 16 >> col) { dot(g, left + i * 6 + col, top + n * 10 + row, step * 0.46); } }
-			}
-		}
-	});
-	g.shadowColor = "rgba(255, 150, 20, .9)"; g.shadowBlur = step * 1.6;
-	g.fillStyle = "#ffbd45"; g.fill();
-	g.shadowBlur = 0;
+// ---------------------------------------------------------------------------------------------------------------------- the keys
+var keys = shuffled(KEYS), keyAt = 0;
+function nextKey() {
+	el("tip").className = "gone";
+	setTimeout(function () {
+		var k = keys[keyAt++ % keys.length];
+		el("key").textContent = k[0]; el("does").textContent = k[1];
+		el("tip").className = "";
+	}, 520);
+	setTimeout(nextKey, 7600);
 }
-function nextTip() {
-	if (!held) { lamps(tips[tipAt++ % tips.length]); }
-	setTimeout(nextTip, 7000);
-}
-window.addEventListener("resize", function () { lamps(held || tips[Math.max(0, tipAt - 1) % tips.length]); });
 
-// ------------------------------------------------------------------------------------------------------ how far you are
+// -------------------------------------------------------------------------------------------------------------- how far you are
 var done = 0, goal = 0.03, limit = 0.06, since = Date.now(), begun = Date.now(), files = 0, left = 0, shop = 0, over = false;     // shop: 1 = Workshop downloads running, 2 = done
 
-/** You're at least at "now"; until the next word from the game the car keeps creeping toward "next". */
+/** You're at least at "now"; until the next word from the game the bar keeps creeping toward "next". */
 function reach(now, next) {
 	if (now > goal || next > limit) { since = Date.now(); }
 	goal = Math.max(goal, now); limit = Math.max(limit, next, goal);
@@ -329,12 +204,7 @@ function move() {
 	if (files > 0 && left < files && (shop === 2 || shop === 0 && Date.now() - begun > 8000)) { reach(0.6 + 0.28 * (files - left) / files, 0.88); }
 	var want = goal + (limit - goal) * 0.85 * (1 - Math.exp(-(Date.now() - since) / 90000));
 	done = over ? 1 : Math.max(done, Math.min(want, 0.99));
-	var road = el("road").clientWidth, end = el("town").offsetLeft + el("town").offsetWidth * 0.5, car = el("me").getBoundingClientRect().width || 100;
-	el("me").style.transform = "translateX(" + Math.round((Math.min(end, road) - car) * done + car * 0.15 * (1 - done)) + "px)";
-	var miles = Math.max(1, Math.ceil((1 - done) * 12));
-	el("place").textContent = over ? "Welcome to" : "Northside";
-	el("miles").textContent = over ? "Northside" : miles + (miles === 1 ? " mile" : " miles");
-	el("miles").style.fontSize = over ? "1.28em" : "";
+	el("done").style.transform = "translateX(" + (done * 100 - 100).toFixed(2) + "%)";
 }
 setInterval(move, 1000);
 
@@ -352,10 +222,10 @@ function DownloadingFile(name) {
 		var item = (name.match(/'([^']+)'/) || [])[1];
 		if (shop === 2) { return; }
 		shop = 1;
-		say("Getting " + (item ? friendly(item) : "Workshop content") + (count.of ? " (" + Math.min(count.n + 1, count.of) + " of " + count.of + count.size + ")" : ""));
+		say("Downloading " + (item ? friendly(item) : "Workshop content") + (count.of ? " (" + Math.min(count.n + 1, count.of) + " of " + count.of + count.size + ")" : ""));
 		return;
 	}
-	if (files > 0 && left > 0 && shop !== 1) { say("Getting small files, " + (files - left) + " of " + files); }
+	if (files > 0 && left > 0 && shop !== 1) { say("Downloading small files, " + (files - left) + " of " + files); }
 }
 function SetStatusChanged(status) {
 	var s = clean(status), m;
@@ -367,53 +237,30 @@ function SetStatusChanged(status) {
 		shop = ready && n >= of ? 2 : 1;
 		reach(0.06 + part * (ready ? n : n - 1 + (pct ? Math.min(+pct[1], 100) / 100 : 0)), 0.06 + part * Math.min(ready ? n + 1 : n, of));
 		count = { n: ready ? n : n - 1, of: of, size: m[3] ? ", " + m[3].replace(/\s*total/i, "") + " in total" : "" };
-		say((ready ? "Got " : "Getting ") + (name ? friendly(name) : "Workshop content") + " (" + n + " of " + of + count.size + ")");
-	} else if (/client info sent/i.test(s)) { reach(0.94, 0.97); say("Checked in with the server, almost there");
+		say((ready ? "Got " : "Downloading ") + (name ? friendly(name) : "Workshop content") + " (" + n + " of " + of + count.size + ")");
+	} else if (/client info sent/i.test(s)) { reach(0.94, 0.97); say("Almost there");
 	} else if (/sending client info/i.test(s)) { reach(0.9, 0.94); say("Checking in with the server");
-	} else if (/cache content/i.test(s)) { reach(0.88, 0.92); say("Unpacking the server's files");
-	} else if (/string tables/i.test(s)) { reach(0.05, 0.07); say("Reading the road signs");
+	} else if (/cache content/i.test(s)) { reach(0.88, 0.92); say("Unpacking the files of the server");
+	} else if (/string tables/i.test(s)) { reach(0.05, 0.07); say("Reading the server's lists");
 	} else if (/lua/i.test(s)) { arrive();
 	} else if (/workshop|addon/i.test(s)) { reach(0.05, 0.1); say(s);
-	} else if (/server info/i.test(s)) { reach(0.04, 0.06); say("Asking the server for directions");
+	} else if (/server info/i.test(s)) { reach(0.04, 0.06); say("Joining the server");
 	} else { say(s); }
 }
 function friendly(name) { return /northside/i.test(name) ? "the city, clothes and models" : name; }
-function arrive() {
-	over = true;
-	held = ["WELCOME TO", "NORTHSIDE", "DRIVE SAFE"];
-	lamps(held); say("Opening the city"); move();
-}
+function arrive() { over = true; say("Welcome to Northside. The city opens in a moment."); move(); }
 
-// ----------------------------------------------------------------------------------------------------------- traffic
-var CARS = ["#e9ebec", "#8d9399", "#b0271f", "#1d1f22", "#2f5d3a", "#f2b705", "police"];
-function oncoming() {
-	var kind = CARS[Math.floor(Math.random() * CARS.length)], extra = "";
-	if (kind === "police") {
-		extra = '<path d="M66 13H148V107H66Z" fill="#f2f4f5"/><path d="M150 24L180 30Q192 60 180 90L150 96Q158 60 150 24Z" fill="#0f151b"/><rect x="100" y="26" width="14" height="34" rx="3" fill="#e02b2b"/><rect x="100" y="60" width="14" height="34" rx="3" fill="#2563eb"/>';
-	} else if (kind === "#f2b705") {
-		extra = '<rect x="98" y="42" width="16" height="36" rx="4" fill="#fff"/><rect x="102" y="46" width="8" height="28" fill="#1d1f22"/>';
-	}
-	el("traffic").innerHTML = '<svg class="car other" viewBox="0 0 250 120"><use href="#car" style="fill:' + (kind === "police" ? "#17191c" : kind) + '"/>' + extra + "</svg>";
-	setTimeout(function () { el("traffic").innerHTML = ""; }, 3600);
-	setTimeout(oncoming, 9000 + Math.random() * 12000);
-}
-
-// ------------------------------------------------------------------------------------------------------------- start
-writeSign(route[0]);
-drive();
+// ------------------------------------------------------------------------------------------------------------------------- start
+write(route[0]);
+show();
 move();
-setTimeout(oncoming, 6000);
-(function () {
-	var ready = document.fonts && document.fonts.ready;
-	nextTip();
-	if (ready) { ready.then(function () { if (at >= 0) { writeSign(route[at]); } }); }
-})();
+setTimeout(nextKey, 1500);
 
 if (/demo/.test(location.hash)) {
-	var steps = [[1, "Retrieving server info..."], [3, "1/2 (1.4 GB total) - Downloading 'VCMod Content'"], [9, "1/2 (1.4 GB total) - Downloaded! 'VCMod Content'"], [40, "2/2 (1.4 GB total) - Downloaded! 'Northside RP - rp_northside_v1'"],
+	var steps = [[1, "Retrieving server info..."], [3, "1/2 (1.4 GB total) - Downloading 'VCMod Content'"], [9, "1/2 (1.4 GB total) - Downloaded! 'VCMod Content'"], [40, "2/2 (1.4 GB total) - Downloaded! 'Northside RP Map'"],
 		[58, "Sending client info..."], [62, "Client info sent!"], [68, "Starting Lua..."]];
 	steps.forEach(function (s) { setTimeout(function () { SetStatusChanged(s[1]); }, s[0] * 1000); });
-	setTimeout(function () { DownloadingFile("Workshop content 'Northside RP - rp_northside_v1'"); }, 11000);
+	setTimeout(function () { DownloadingFile("Workshop content 'Northside RP Map'"); }, 11000);
 	setTimeout(function () { SetFilesTotal(346); var n = 346, t = setInterval(function () { n -= 14; SetFilesNeeded(Math.max(n, 0)); DownloadingFile("materials/x.png"); if (n <= 0) { clearInterval(t); } }, 500); }, 43000);
 }
 </script>
